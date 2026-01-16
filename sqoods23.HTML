@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQOODS AI | Intelligence v2.0</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --glass: rgba(255, 255, 255, 0.8);
+            --border: rgba(230, 230, 230, 1);
+        }
+
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background: radial-gradient(circle at top right, #f8faff, #ffffff); 
+            height: 100vh; display: flex; overflow: hidden; margin: 0; 
+        }
+
+        /* Modern Sidebar */
+        .sidebar { 
+            width: 280px; background: #ffffff; border-right: 1px solid var(--border);
+            display: flex; flex-direction: column; padding: 24px 16px;
+        }
+
+        .nav-item {
+            display: flex; align-items: center; gap: 12px; padding: 12px;
+            border-radius: 12px; cursor: pointer; color: #444; font-weight: 500;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .nav-item:hover { background: #f0f4ff; color: var(--primary); }
+        .nav-item.active { background: #e8f0fe; color: var(--primary); }
+
+        /* Main Workspace */
+        .workspace { flex: 1; display: flex; flex-direction: column; position: relative; }
+        
+        /* Glass Header */
+        header {
+            padding: 16px 40px; border-bottom: 1px solid var(--border);
+            display: flex; justify-content: space-between; align-items: center;
+            background: var(--glass); backdrop-filter: blur(10px);
+        }
+
+        .chat-container {
+            flex: 1; overflow-y: auto; padding: 40px 15%;
+            scroll-behavior: smooth; display: flex; flex-direction: column; gap: 32px;
+        }
+
+        /* Intelligent Message Bubbles */
+        .msg-user { align-self: flex-end; max-width: 80%; }
+        .msg-user .bubble {
+            background: #202124; color: white; padding: 16px 24px;
+            border-radius: 24px 24px 4px 24px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .msg-ai { align-self: flex-start; width: 100%; display: flex; gap: 20px; }
+        .ai-avatar {
+            width: 40px; height: 40px; border-radius: 12px;
+            background: linear-gradient(135deg, #1a73e8, #8ab4f8);
+            display: flex; align-items: center; justify-content: center; color: white;
+        }
+
+        .ai-text { flex: 1; font-size: 16px; color: #3c4043; line-height: 1.7; }
+
+        /* Code Block Styling */
+        pre {
+            background: #1e1e1e; border-radius: 12px; padding: 20px;
+            margin: 15px 0; border: 1px solid #333; position: relative;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .copy-code {
+            position: absolute; top: 10px; right: 10px; padding: 5px 10px;
+            background: #333; color: #ccc; border-radius: 6px; font-size: 10px; cursor: pointer;
+        }
+
+        /* Action Bar */
+        .actions { display: flex; gap: 16px; margin-top: 12px; }
+        .act-btn {
+            font-size: 12px; color: #5f6368; cursor: pointer;
+            display: flex; align-items: center; gap: 6px; padding: 6px 12px;
+            border: 1px solid #dadce0; border-radius: 20px; transition: 0.2s;
+        }
+        .act-btn:hover { background: #f1f3f4; border-color: #bdc1c6; }
+
+        /* Pro Input Area */
+        .input-area {
+            padding: 20px 15% 40px; background: linear-gradient(to top, white 80%, transparent);
+        }
+
+        .input-box {
+            background: white; border: 1px solid #dadce0; border-radius: 24px;
+            padding: 12px 24px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: flex; align-items: flex-end; gap: 16px;
+        }
+
+        textarea {
+            flex: 1; border: none; outline: none; padding: 12px 0;
+            font-size: 16px; resize: none; max-height: 200px;
+        }
+
+        /* Auth Screen */
+        #auth-overlay {
+            position: fixed; inset: 0; background: #fff; z-index: 9999;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .auth-card {
+            width: 100%; max-width: 400px; text-align: center; padding: 40px;
+            border: 1px solid var(--border); border-radius: 32px;
+        }
+
+        .owner-tag {
+            background: #1a73e8; color: white; padding: 2px 10px;
+            border-radius: 6px; font-size: 11px; font-weight: 700;
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: #e0e0e0; border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <div id="auth-overlay">
+        <div class="auth-card">
+            <div class="text-4xl mb-6">🐿️</div>
+            <h2 class="text-2xl font-bold mb-2">Initialize SQOODS</h2>
+            <p class="text-gray-500 mb-8 text-sm">Enter your secure intelligence credentials</p>
+            <input type="text" id="login_user" placeholder="Identity" class="w-full p-4 border rounded-2xl mb-4 outline-blue-500">
+            <input type="password" id="login_pass" placeholder="Password" class="w-full p-4 border rounded-2xl mb-6 outline-blue-500">
+            <button onclick="authenticate()" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-bold hover:bg-blue-700 transition">Enter Workspace</button>
+        </div>
+    </div>
+
+    <div class="sidebar">
+        <div class="text-xl font-bold mb-10 px-2 tracking-tight">SQOODS <span class="text-blue-600">AI</span></div>
+        <div class="flex-1 space-y-2">
+            <div class="nav-item active"><i class="fas fa-comment-dots"></i> Neural Chat</div>
+            <div class="nav-item" onclick="alert('GPay 9702904771 to activate Coding Pro')"><i class="fas fa-terminal"></i> Terminal Mode</div>
+            <div class="nav-item"><i class="fas fa-image"></i> Art Gallery</div>
+        </div>
+        
+        <div class="mt-auto p-4 bg-slate-50 rounded-2xl border border-slate-100">
+            <div class="flex justify-between items-start mb-2">
+                <span id="user_display" class="font-bold text-sm">...</span>
+                <span id="owner_badge" class="hidden owner-tag">BOSS</span>
+            </div>
+            <div class="text-[10px] text-gray-400 font-mono" id="live_time"></div>
+            <button onclick="sessionEnd()" class="text-red-500 text-[10px] font-bold mt-4 uppercase">Terminate Session</button>
+        </div>
+    </div>
+
+    <div class="workspace">
+        <header>
+            <div class="text-xs font-mono text-gray-400">STATUS: <span class="text-green-500">ENCRYPTED</span></div>
+            <div class="flex gap-4">
+                <i class="fas fa-search text-gray-400 cursor-pointer"></i>
+                <i class="fas fa-cog text-gray-400 cursor-pointer"></i>
+            </div>
+        </header>
+
+        <div id="chat_box" class="chat-container">
+            <div id="welcome" class="text-center mt-20">
+                <h1 class="text-5xl font-bold tracking-tighter text-slate-800">Elite Intelligence.</h1>
+                <p class="text-slate-400 mt-4">Optimized for high-scale coding and creative synthesis.</p>
+            </div>
+        </div>
+
+        <div class="input-area">
+            <div class="input-box">
+                <textarea id="main_input" rows="1" placeholder="Type a message or 'Generate Art: ...'" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"></textarea>
+                <button onclick="processRequest()" class="bg-blue-600 text-white p-3 rounded-xl hover:bg-blue-700 transition">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_KEY = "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";
+        let userSession = null;
+
+        // AUTHENTICATION SYSTEM
+        function authenticate() {
+            const u = document.getElementById('login_user').value;
+            const p = document.getElementById('login_pass').value;
+
+            if (u === "ANISH SHAIKH" && p === "21052012") {
+                userSession = { name: u, role: 'OWNER' };
+            } else if (u && p) {
+                userSession = { name: u, role: 'USER' };
+            } else { return alert("Credentials required."); }
+
+            localStorage.setItem("sq_v2_session", JSON.stringify(userSession));
+            initUI();
+        }
+
+        function initUI() {
+            const session = JSON.parse(localStorage.getItem("sq_v2_session"));
+            if (session) {
+                document.getElementById('auth-overlay').style.display = 'none';
+                document.getElementById('user_display').innerText = session.name;
+                if(session.role === 'OWNER') document.getElementById('owner_badge').classList.remove('hidden');
+            }
+        }
+
+        window.onload = initUI;
+        function sessionEnd() { localStorage.removeItem("sq_v2_session"); location.reload(); }
+
+        // INTELLIGENT PROCESSING
+        async function processRequest() {
+            const input = document.getElementById('main_input');
+            const val = input.value.trim();
+            if(!val) return;
+
+            const box = document.getElementById('chat_box');
+            if(document.getElementById('welcome')) document.getElementById('welcome').remove();
+
+            // Render User Message
+            box.innerHTML += `<div class="msg-user"><div class="bubble">${val}</div></div>`;
+            input.value = ""; input.style.height = "auto";
+
+            const aiId = "id_" + Date.now();
+            box.innerHTML += `
+                <div class="msg-ai">
+                    <div class="ai-avatar"><i class="fas fa-robot"></i></div>
+                    <div class="ai-text">
+                        <div id="${aiId}">Synthesizing response...</div>
+                        <div class="actions" id="act_${aiId}" style="display:none">
+                            <div class="act-btn" onclick="copy('${aiId}')"><i class="fas fa-copy"></i> Copy</div>
+                            <div class="act-btn" onclick="speak('${aiId}')"><i class="fas fa-microphone"></i> Read</div>
+                        </div>
+                    </div>
+                </div>`;
+            box.scrollTop = box.scrollHeight;
+
+            // Check for Image Intent
+            if (val.toLowerCase().includes("generate art") || val.toLowerCase().includes("draw")) {
+                renderImage(val, aiId);
+            } else {
+                fetchLogic(val, aiId);
+            }
+        }
+
+        async function fetchLogic(prompt, targetId) {
+            const system = `Role: SQOODS AI v2.0. Engineer: Anish Shaikh. Current Date: ${new Date().toDateString()}. 
+            Context: High-intelligence coding, logic, and 2026 real-time data. 
+            Formatting: Use Clean Markdown. For code, use triple backticks with language.`;
+
+            try {
+                const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${API_KEY}` },
+                    body: JSON.stringify({
+                        model: "llama-3.3-70b-versatile",
+                        messages: [{role: "system", content: system}, {role: "user", content: prompt}]
+                    })
+                });
+                const data = await response.json();
+                let res = data.choices[0].message.content;
+
+                // Professional Code Highlighting
+                res = res.replace(/```(\w+)?\n([\s\S]*?)```/g, (match, lang, code) => {
+                    return `<pre><div class="copy-code" onclick="copyRaw(this)">COPY CODE</div><code>${code.trim()}</code></pre>`;
+                });
+
+                document.getElementById(targetId).innerHTML = res;
+                document.getElementById('act_' + targetId).style.display = 'flex';
+            } catch (e) { document.getElementById(targetId).innerText = "Quantum sync error. Retry."; }
+            document.getElementById('chat_box').scrollTop = document.getElementById('chat_box').scrollHeight;
+        }
+
+        function renderImage(prompt, targetId) {
+            const query = prompt.replace(/generate art|draw|image/gi, "").trim();
+            const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(query)}?width=1080&height=1080&nologo=true`;
+            document.getElementById(targetId).innerHTML = `
+                <p class="mb-4">Generating Neural Image for: <b>${query}</b></p>
+                <img src="${url}" class="rounded-3xl border w-full max-w-xl shadow-2xl" onload="showActions('${targetId}')">
+            `;
+        }
+
+        // TOOLS
+        function showActions(id) { document.getElementById('act_' + id).style.display = 'flex'; }
+        function copy(id) { navigator.clipboard.writeText(document.getElementById(id).innerText); alert("Copied to clipboard."); }
+        function speak(id) { 
+            const utter = new SpeechSynthesisUtterance(document.getElementById(id).innerText);
+            utter.rate = 1.1; window.speechSynthesis.speak(utter); 
+        }
+        function copyRaw(btn) {
+            const code = btn.nextElementSibling.innerText;
+            navigator.clipboard.writeText(code);
+            btn.innerText = "COPIED!";
+            setTimeout(() => btn.innerText = "COPY CODE", 2000);
+        }
+
+        setInterval(() => {
+            document.getElementById('live_time').innerText = new Date().toLocaleString();
+        }, 1000);
+    </script>
+</body>
+</html>
